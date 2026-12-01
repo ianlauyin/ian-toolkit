@@ -1,6 +1,5 @@
 pub(crate) mod api;
 mod json_message;
-pub(crate) mod shown_result;
 pub(crate) mod state;
 
 use axum::Router;

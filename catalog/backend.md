@@ -11,5 +11,4 @@
 | `backend/src/router/api/mod.rs` | API checks | A request to `/api` that is not from the same origin returns 403. |
 | `backend/src/router/api/page/` | Saved page data | |
 | `backend/src/env.rs` | Env values and data paths | |
-| `backend/src/router/shown_result.rs` | Handler response | An `INTERNAL_ERROR` returns 500 with its message. Each other code keeps the response of `Exception`. |
 

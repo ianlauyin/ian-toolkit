@@ -1,5 +1,4 @@
 mod api;
-mod shown_result;
 
 use std::sync::Arc;
 

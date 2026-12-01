@@ -16,6 +16,7 @@ jobs:
           workspaces: backend
       - uses: ianlauyin/ian-framework/.github/actions/install-lint@main
       - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
       - run: ian-lint be ..
 

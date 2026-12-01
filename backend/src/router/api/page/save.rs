@@ -9,6 +9,7 @@ use crate::router::api::page::name::check_name;
 use crate::router::state::AppState;
 
 #[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub(super) struct SaveRequest {
     name: String,
     data: Value,

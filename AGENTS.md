@@ -30,5 +30,5 @@ Always value performance/efficiency/simplicity over strict correctness/defensive
 - Do not put a secret, a token, a query string or an env value in a log message or an error message.
 - After a refactor:
   1. cd to `backend/`.
-  2. Run `cargo fmt` and `cargo test`, fix all the errors that they show.
+  2. Run `cargo fmt`, `cargo test` and `cargo clippy`, fix all the errors that they show.
   3. Run `ian-lint be ..`, fix all the errors that it shows.
