@@ -35,9 +35,9 @@ export function TodoPage(): JSX.Element {
         return (
             <SectionColumn
                 section={section}
-                items={page.store.lists[section]}
-                loaded={page.store.loaded}
-                editing={page.store.editing?.section === section ? page.store.editing : null}
+                items={page.state.lists[section]}
+                loaded={page.state.loaded}
+                editing={page.state.editing?.section === section ? page.state.editing : null}
                 onEdit={(index: number): void => page.setEditing({section, index})}
                 onDelete={(index: number, title: string): void => {
                     if (window.confirm(`Delete "${title}"?`)) {
@@ -75,7 +75,7 @@ export function TodoPage(): JSX.Element {
     }
 
     function openAdd(): void {
-        if (!page.store.loaded) {
+        if (!page.state.loaded) {
             return;
         }
         addForm?.reset();
@@ -97,12 +97,12 @@ export function TodoPage(): JSX.Element {
         <div id="todo-page" class="todo-page" ref={board}>
             <div class="todo-page-header">
                 <h1>TODO</h1>
-                <button class="g-button add-open" type="button" aria-disabled={page.store.loaded ? "false" : "true"} onClick={openAdd}>
+                <button class="g-button add-open" type="button" aria-disabled={page.state.loaded ? "false" : "true"} onClick={openAdd}>
                     Add
                 </button>
             </div>
-            <p class="todo-page-error" hidden={!page.store.error}>
-                {page.store.error}
+            <p class="todo-page-error" hidden={!page.state.error}>
+                {page.state.error}
             </p>
             <div class="todo-page-board">
                 {column("pending")}

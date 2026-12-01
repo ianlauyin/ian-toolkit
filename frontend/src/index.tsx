@@ -19,4 +19,4 @@ const keyed: KeyedRoutes<"open">[] = [
 
 const root = document.getElementById("root");
 
-export const dispose = root ? render(() => <KeyedRouter activeKeys={["open"]} keyed={keyed} fallbackPath="/todo" />, root) : undefined;
+export const dispose = root ? render(() => <KeyedRouter activeKeys={["open"]} keyed={keyed} fallbackPath="/todo" loadingOverlay={<div class="boot" />} />, root) : undefined;

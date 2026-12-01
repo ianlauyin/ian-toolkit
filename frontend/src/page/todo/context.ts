@@ -25,14 +25,11 @@ const initialState: TodoPageStore = {
 };
 
 export class TodoPageContext extends PageContext<TodoPageStore> {
+    protected readonly name = PAGE_NAME;
     private readonly setStore = this.setState;
 
     constructor() {
         super(structuredClone(initialState));
-    }
-
-    override get store(): TodoPageStore {
-        return this.state;
     }
 
     async load(): Promise<void> {
@@ -61,8 +58,8 @@ export class TodoPageContext extends PageContext<TodoPageStore> {
             return;
         }
         await this.save({
-            ...this.store.lists,
-            [section]: [...this.store.lists[section], card(trimmed, fields.detail, fields.deadline)],
+            ...this.state.lists,
+            [section]: [...this.state.lists[section], card(trimmed, fields.detail, fields.deadline)],
         });
     }
 
@@ -72,13 +69,13 @@ export class TodoPageContext extends PageContext<TodoPageStore> {
             return;
         }
         await this.save({
-            ...this.store.lists,
-            [section]: this.store.lists[section].with(index, card(trimmed, fields.detail, fields.deadline)),
+            ...this.state.lists,
+            [section]: this.state.lists[section].with(index, card(trimmed, fields.detail, fields.deadline)),
         });
     }
 
     async remove(section: Section, index: number): Promise<void> {
-        await this.save({...this.store.lists, [section]: this.store.lists[section].toSpliced(index, 1)});
+        await this.save({...this.state.lists, [section]: this.state.lists[section].toSpliced(index, 1)});
     }
 
     async move(fromSection: Section, from: number, toSection: Section, gap: number): Promise<void> {
@@ -86,17 +83,17 @@ export class TodoPageContext extends PageContext<TodoPageStore> {
             if (gap === from || gap === from + 1) {
                 return;
             }
-            const items = this.store.lists[fromSection];
+            const items = this.state.lists[fromSection];
             const next = items.toSpliced(from, 1);
             next.splice(gap > from ? gap - 1 : gap, 0, items[from]);
-            await this.save({...this.store.lists, [fromSection]: next});
+            await this.save({...this.state.lists, [fromSection]: next});
             return;
         }
-        const item = this.store.lists[fromSection][from];
+        const item = this.state.lists[fromSection][from];
         await this.save({
-            ...this.store.lists,
-            [fromSection]: this.store.lists[fromSection].toSpliced(from, 1),
-            [toSection]: this.store.lists[toSection].toSpliced(gap, 0, item),
+            ...this.state.lists,
+            [fromSection]: this.state.lists[fromSection].toSpliced(from, 1),
+            [toSection]: this.state.lists[toSection].toSpliced(gap, 0, item),
         });
     }
 

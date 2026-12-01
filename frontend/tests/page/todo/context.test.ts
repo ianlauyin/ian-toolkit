@@ -23,7 +23,7 @@ vi.mock("util/ajax/api/page/save", () => ({
 }));
 
 const card = (title: string, detail = "", deadline = ""): {title: string; detail: string; deadline: string} => ({title, detail, deadline});
-const titles = (todo: TodoPageContext, section: "pending" | "ongoing" | "reviewing"): string[] => todo.store.lists[section].map(item => item.title);
+const titles = (todo: TodoPageContext, section: "pending" | "ongoing" | "reviewing"): string[] => todo.state.lists[section].map(item => item.title);
 
 function setup(): void {
     fake.saved = null;
@@ -38,8 +38,8 @@ describe(TodoPageContext, () => {
         fake.failLoad = true;
         const todo = new TodoPageContext();
         await todo.load();
-        expect(todo.store.loaded).toBe(false);
-        expect(todo.store.error).toBe("Failed to load my TODOs: db down");
+        expect(todo.state.loaded).toBe(false);
+        expect(todo.state.error).toBe("Failed to load my TODOs: db down");
     });
 
     it("saves the full lists as todo-items on add", async () => {
@@ -68,7 +68,7 @@ describe(TodoPageContext, () => {
         const todo = new TodoPageContext();
         await todo.load();
         await todo.edit("pending", 0, {title: " c ", detail: " d ", deadline: ""});
-        expect(todo.store.lists.pending).toStrictEqual([card("c", "d", ""), card("b")]);
+        expect(todo.state.lists.pending).toStrictEqual([card("c", "d", ""), card("b")]);
     });
 
     it("removes a TODO", async () => {
@@ -100,7 +100,7 @@ describe(TodoPageContext, () => {
         const todo = new TodoPageContext();
         await todo.load();
         await todo.move("pending", 1, "ongoing", 0);
-        expect(todo.store.lists.ongoing).toStrictEqual([card("b", "d", "2026-12-01"), card("c")]);
+        expect(todo.state.lists.ongoing).toStrictEqual([card("b", "d", "2026-12-01"), card("c")]);
         expect(titles(todo, "pending")).toStrictEqual(["a"]);
         await todo.move("ongoing", 0, "reviewing", 0);
         expect(titles(todo, "reviewing")).toStrictEqual(["b"]);
@@ -114,6 +114,6 @@ describe(TodoPageContext, () => {
         fake.failSave = true;
         await todo.add("pending", {title: "b", detail: "", deadline: ""});
         expect(titles(todo, "pending")).toStrictEqual(["a"]);
-        expect(todo.store.error).toBe("Failed to save: db down");
+        expect(todo.state.error).toBe("Failed to save: db down");
     });
 });
