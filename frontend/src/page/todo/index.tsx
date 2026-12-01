@@ -1,7 +1,7 @@
 import {onSettled} from "solid-js";
 
 import {TodoPageContext} from "./context";
-import type {Card, Section} from "./types";
+import type {Card, Section} from "./type";
 import "./index.css";
 
 const TITLES: Record<Section, string> = {pending: "Pending", ongoing: "Ongoing", reviewing: "Reviewing"};

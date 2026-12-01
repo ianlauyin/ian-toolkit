@@ -4,7 +4,7 @@ import {normalize, type RawTodo, type TodoLists} from "util/todo";
 import {flush} from "solid-js";
 import {PageContext} from "ian-framework-fe";
 
-import type {Card, Section, TodoEdit, TodoPageStore} from "./types";
+import type {Card, Section, TodoEdit, TodoPageStore} from "./type";
 
 const PAGE_NAME = "todo-items";
 
@@ -26,13 +26,14 @@ const initialState: TodoPageStore = {
 };
 
 export class TodoPageContext extends PageContext<TodoPageStore> {
-    override get store() {
-        return this.state;
-    }
     private readonly setStore = this.setState;
 
     constructor() {
         super(structuredClone(initialState));
+    }
+
+    override get store() {
+        return this.state;
     }
 
     async load() {
