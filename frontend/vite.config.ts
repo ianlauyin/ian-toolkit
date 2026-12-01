@@ -10,6 +10,7 @@ export default defineConfig({
             {find: "component/", replacement: fileURLToPath(new URL("./src/component/", import.meta.url))},
             {find: "util/", replacement: fileURLToPath(new URL("./src/util/", import.meta.url))},
             {find: "module/", replacement: fileURLToPath(new URL("./src/module/", import.meta.url))},
+            {find: "page/", replacement: fileURLToPath(new URL("./src/page/", import.meta.url))},
         ],
     },
     build: {

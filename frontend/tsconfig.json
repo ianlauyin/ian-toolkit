@@ -15,7 +15,8 @@
         "paths": {
             "component/*": ["./src/component/*"],
             "util/*": ["./src/util/*"],
-            "module/*": ["./src/module/*"]
+            "module/*": ["./src/module/*"],
+            "page/*": ["./src/page/*"]
         }
     },
     "include": ["src", "tests"]

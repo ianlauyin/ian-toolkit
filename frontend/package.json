@@ -9,7 +9,7 @@
         "typecheck": "tsc -p tsconfig.json",
         "test": "vitest run",
         "format": "biome format",
-        "lint": "ian-lint fe ..",
+        "lint": "biome check && ian-lint fe ..",
         "check": "pnpm format && pnpm typecheck && pnpm test && pnpm lint"
     },
     "dependencies": {
@@ -19,7 +19,7 @@
         "solid-js": "^2.0.0"
     },
     "devDependencies": {
-        "@biomejs/biome": "^2.6.8",
+        "@biomejs/biome": "2.6.9",
         "@solidjs/vite-plugin": "^3.0.1",
         "@types/node": "^22.20.5",
         "typescript": "^7.0.2",

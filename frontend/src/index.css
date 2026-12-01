@@ -59,12 +59,12 @@ h2 {
         box-shadow 0.15s,
         transform 0.15s;
 
-    &:hover:not(:disabled) {
+    &:hover:not([aria-disabled="true"]) {
         box-shadow: var(--shadow-glow);
         transform: translateY(-1px);
     }
 
-    &:disabled {
+    &[aria-disabled="true"] {
         opacity: 0.5;
         cursor: default;
     }
@@ -79,7 +79,7 @@ h2 {
         border-color: var(--bad);
         box-shadow: none;
 
-        &:hover:not(:disabled) {
+        &:hover:not([aria-disabled="true"]) {
             box-shadow: none;
         }
     }

@@ -1,6 +1,5 @@
 import {render} from "@solidjs/web";
 import {KeyedRouter, type KeyedRoutes} from "ian-framework-fe";
-
 import {App} from "./App";
 import {TodoPage} from "./page/todo";
 import "./index.css";

@@ -1,9 +1,8 @@
+import {PageContext} from "ian-framework-fe";
+import {flush} from "solid-js";
 import {pageLoadAjax} from "util/ajax/api/page/load";
 import {pageSaveAjax} from "util/ajax/api/page/save";
 import {normalize, type RawTodo, type TodoLists} from "util/todo";
-import {flush} from "solid-js";
-import {PageContext} from "ian-framework-fe";
-
 import type {Card, Section, TodoEdit, TodoPageStore} from "./type";
 
 const PAGE_NAME = "todo-items";
@@ -32,11 +31,11 @@ export class TodoPageContext extends PageContext<TodoPageStore> {
         super(structuredClone(initialState));
     }
 
-    override get store() {
+    override get store(): TodoPageStore {
         return this.state;
     }
 
-    async load() {
+    async load(): Promise<void> {
         try {
             const data = await pageLoadAjax({name: PAGE_NAME});
             this.setStore(state => {
@@ -56,31 +55,37 @@ export class TodoPageContext extends PageContext<TodoPageStore> {
         flush();
     }
 
-    async add(section: Section, fields: Card) {
+    async add(section: Section, fields: Card): Promise<void> {
         const trimmed = fields.title.trim();
-        if (!trimmed) return;
+        if (!trimmed) {
+            return;
+        }
         await this.save({
             ...this.store.lists,
             [section]: [...this.store.lists[section], card(trimmed, fields.detail, fields.deadline)],
         });
     }
 
-    async edit(section: Section, index: number, fields: Card) {
+    async edit(section: Section, index: number, fields: Card): Promise<void> {
         const trimmed = fields.title.trim();
-        if (!trimmed) return;
+        if (!trimmed) {
+            return;
+        }
         await this.save({
             ...this.store.lists,
             [section]: this.store.lists[section].with(index, card(trimmed, fields.detail, fields.deadline)),
         });
     }
 
-    async remove(section: Section, index: number) {
+    async remove(section: Section, index: number): Promise<void> {
         await this.save({...this.store.lists, [section]: this.store.lists[section].toSpliced(index, 1)});
     }
 
-    async move(fromSection: Section, from: number, toSection: Section, gap: number) {
+    async move(fromSection: Section, from: number, toSection: Section, gap: number): Promise<void> {
         if (fromSection === toSection) {
-            if (gap === from || gap === from + 1) return;
+            if (gap === from || gap === from + 1) {
+                return;
+            }
             const items = this.store.lists[fromSection];
             const next = items.toSpliced(from, 1);
             next.splice(gap > from ? gap - 1 : gap, 0, items[from]);
@@ -95,14 +100,14 @@ export class TodoPageContext extends PageContext<TodoPageStore> {
         });
     }
 
-    setEditing(editing: TodoEdit | null) {
+    setEditing(editing: TodoEdit | null): void {
         this.setStore(state => {
             state.editing = editing;
         });
         flush();
     }
 
-    private async save(next: TodoLists) {
+    private async save(next: TodoLists): Promise<void> {
         try {
             await pageSaveAjax({name: PAGE_NAME, data: next});
             this.setStore(state => {

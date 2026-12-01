@@ -1,21 +1,20 @@
-import assert from "node:assert/strict";
-import {describe, it} from "vitest";
+import {describe, expect, it} from "vitest";
 import {normalize} from "util/todo";
 
-const card = (title: string, detail = "", deadline = "") => ({title, detail, deadline});
+const card = (title: string, detail = "", deadline = ""): {title: string; detail: string; deadline: string} => ({title, detail, deadline});
 
-describe("normalize", () => {
+describe(normalize, () => {
     it("returns three empty lists when there is no data", () => {
-        assert.deepEqual(normalize(null), {pending: [], ongoing: [], reviewing: []});
+        expect(normalize(null)).toStrictEqual({pending: [], ongoing: [], reviewing: []});
     });
 
     it("fills the missing detail and deadline", () => {
-        assert.deepEqual(normalize({ongoing: [{title: "a"}]}).ongoing, [card("a")]);
+        expect(normalize({ongoing: [{title: "a"}]}).ongoing).toStrictEqual([card("a")]);
     });
 
     it("loads the old lists as pending, with text as title", () => {
         const lists = normalize({important: [{text: "a"}], pending: [{text: "b"}]});
-        assert.deepEqual(lists.pending, [card("a"), card("b")]);
-        assert.deepEqual(normalize({items: [{text: "c"}]}).pending, [card("c")]);
+        expect(lists.pending).toStrictEqual([card("a"), card("b")]);
+        expect(normalize({items: [{text: "c"}]}).pending).toStrictEqual([card("c")]);
     });
 });

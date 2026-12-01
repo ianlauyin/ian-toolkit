@@ -1,12 +1,13 @@
-import {onSettled} from "solid-js";
-
+import {type Accessor, For, onSettled, Show} from "solid-js";
 import {TodoPageContext} from "./context";
 import type {Card, Section} from "./type";
 import "./index.css";
+import type {JSX} from "@solidjs/web";
+import type {TodoCard} from "util/todo";
 
 const TITLES: Record<Section, string> = {pending: "Pending", ongoing: "Ongoing", reviewing: "Reviewing"};
 
-export function TodoPage() {
+export function TodoPage(): JSX.Element {
     const page = new TodoPageContext();
     let board: HTMLDivElement | undefined;
     let addDialog: HTMLDialogElement | undefined;
@@ -17,63 +18,74 @@ export function TodoPage() {
     let dragFrom: {section: Section; index: number} | null = null;
     let dropTo: Gap | null = null;
 
-    onSettled(() => void page.load());
+    onSettled(() => {
+        page.load();
+    });
 
-    function clearDropMarks() {
-        board?.querySelectorAll(".todo-page-card").forEach(row => row.classList.remove("todo-page-before", "todo-page-after"));
-        board?.querySelectorAll(".todo-page-section").forEach(section => section.classList.remove("todo-page-drop-end"));
+    function clearDropMarks(): void {
+        for (const row of board?.querySelectorAll(".todo-page-card") ?? []) {
+            row.classList.remove("todo-page-before", "todo-page-after");
+        }
+        for (const section of board?.querySelectorAll(".todo-page-section") ?? []) {
+            section.classList.remove("todo-page-drop-end");
+        }
     }
 
-    function column(section: Section) {
+    function column(section: Section): JSX.Element {
         return (
             <SectionColumn
                 section={section}
                 items={page.store.lists[section]}
                 loaded={page.store.loaded}
                 editing={page.store.editing?.section === section ? page.store.editing : null}
-                onEdit={index => page.setEditing({section, index})}
-                onDelete={(index, title) => {
-                    if (confirm(`Delete "${title}"?`)) void page.remove(section, index);
+                onEdit={(index: number): void => page.setEditing({section, index})}
+                onDelete={(index: number, title: string): void => {
+                    if (window.confirm(`Delete "${title}"?`)) {
+                        page.remove(section, index);
+                    }
                 }}
-                onSave={(index, fields) => {
-                    void page.edit(section, index, fields);
+                onSave={(index: number, fields: TodoCard): void => {
+                    page.edit(section, index, fields);
                     page.setEditing(null);
                 }}
-                onCancel={() => page.setEditing(null)}
-                onDragStart={index => {
+                onCancel={(): void => page.setEditing(null)}
+                onDragStart={(index: number): void => {
                     dragFrom = {section, index};
                 }}
-                onDragEnd={() => {
+                onDragEnd={(): void => {
                     dragFrom = null;
                     dropTo = null;
                     clearDropMarks();
                 }}
-                onGap={gap => {
+                onGap={(gap: Gap): void => {
                     dropTo = gap;
                 }}
-                onDrop={() => {
+                onDrop={(): void => {
                     if (dragFrom !== null && dropTo !== null) {
-                        void page.move(dragFrom.section, dragFrom.index, dropTo.section, dropTo.gap);
+                        page.move(dragFrom.section, dragFrom.index, dropTo.section, dropTo.gap);
                     }
                     dragFrom = null;
                     dropTo = null;
                     clearDropMarks();
                 }}
-                dragReady={() => dragFrom !== null}
+                dragReady={(): boolean => dragFrom !== null}
                 clearDropMarks={clearDropMarks}
             />
         );
     }
 
-    function openAdd() {
+    function openAdd(): void {
+        if (!page.store.loaded) {
+            return;
+        }
         addForm?.reset();
         addDialog?.showModal();
         addTitle?.focus();
     }
 
-    function submitAdd(event: SubmitEvent) {
+    function submitAdd(event: SubmitEvent): void {
         event.preventDefault();
-        void page.add("pending", {
+        page.add("pending", {
             title: addTitle?.value ?? "",
             detail: addDetail?.value ?? "",
             deadline: addDeadline?.value ?? "",
@@ -85,7 +97,7 @@ export function TodoPage() {
         <div id="todo-page" class="todo-page" ref={board}>
             <div class="todo-page-header">
                 <h1>TODO</h1>
-                <button class="g-button add-open" type="button" disabled={!page.store.loaded} onClick={openAdd}>
+                <button class="g-button add-open" type="button" aria-disabled={page.store.loaded ? "false" : "true"} onClick={openAdd}>
                     Add
                 </button>
             </div>
@@ -100,8 +112,10 @@ export function TodoPage() {
             <dialog
                 class="todo-page-add-dialog"
                 ref={addDialog}
-                onClick={event => {
-                    if (event.target === addDialog) addDialog?.close();
+                onClick={(event: MouseEvent & {currentTarget: HTMLDialogElement; target: Element}): void => {
+                    if (event.target === addDialog) {
+                        addDialog?.close();
+                    }
                 }}
             >
                 <form class="todo-page-add-form" ref={addForm} onSubmit={submitAdd}>
@@ -112,7 +126,13 @@ export function TodoPage() {
                         Deadline (optional) <input class="g-text-input" type="date" ref={addDeadline} />
                     </label>
                     <span class="todo-page-actions">
-                        <button class="g-button g-danger cancel" type="button" onClick={() => addDialog?.close()}>
+                        <button
+                            class="g-button g-danger cancel"
+                            type="button"
+                            onClick={(): void => {
+                                addDialog?.close();
+                            }}
+                        >
                             Cancel
                         </button>
                         <button class="g-button" type="submit">
@@ -145,43 +165,50 @@ function SectionColumn(props: {
     onDrop: () => void;
     dragReady: () => boolean;
     clearDropMarks: () => void;
-}) {
+}): JSX.Element {
     let view: HTMLElement | undefined;
 
     return (
         <section
             class="todo-page-section"
             ref={view}
-            onDragOver={event => {
-                if (!props.dragReady() || (event.target as HTMLElement).closest(".todo-page-card")) return;
+            onDragOver={(event: DragEvent & {currentTarget: HTMLElement; target: Element}): void => {
+                if (!props.dragReady() || (event.target as HTMLElement).closest(".todo-page-card")) {
+                    return;
+                }
                 event.preventDefault();
                 props.onGap({section: props.section, gap: props.items.length});
                 props.clearDropMarks();
                 view?.classList.add("todo-page-drop-end");
             }}
-            onDrop={event => {
+            onDrop={(event: DragEvent & {currentTarget: HTMLElement; target: Element}): void => {
                 event.preventDefault();
                 props.onDrop();
             }}
         >
             <h2>{TITLES[props.section]}</h2>
             <ul class="todo-page-list" hidden={!props.loaded || props.items.length === 0}>
-                {props.items.map((item, index) =>
-                    props.editing?.section === props.section && props.editing.index === index ? (
-                        <EditCard item={item} onSave={fields => props.onSave(index, fields)} onCancel={props.onCancel} />
-                    ) : (
-                        <CardRow
-                            item={item}
-                            onEdit={() => props.onEdit(index)}
-                            onDelete={() => props.onDelete(index, item.title)}
-                            onDragStart={() => props.onDragStart(index)}
-                            onDragEnd={props.onDragEnd}
-                            onGap={after => props.onGap({section: props.section, gap: index + (after ? 1 : 0)})}
-                            dragReady={props.dragReady}
-                            clearDropMarks={props.clearDropMarks}
-                        />
-                    )
-                )}
+                <For each={props.items}>
+                    {(item: Card, index: Accessor<number>): JSX.Element => (
+                        <Show
+                            when={props.editing?.section === props.section && props.editing.index === index()}
+                            fallback={
+                                <CardRow
+                                    item={item}
+                                    onEdit={(): void => props.onEdit(index())}
+                                    onDelete={(): void => props.onDelete(index(), item.title)}
+                                    onDragStart={(): void => props.onDragStart(index())}
+                                    onDragEnd={props.onDragEnd}
+                                    onGap={(isAfter: boolean): void => props.onGap({section: props.section, gap: index() + (isAfter ? 1 : 0)})}
+                                    dragReady={props.dragReady}
+                                    clearDropMarks={props.clearDropMarks}
+                                />
+                            }
+                        >
+                            <EditCard item={item} onSave={(fields: TodoCard): void => props.onSave(index(), fields)} onCancel={props.onCancel} />
+                        </Show>
+                    )}
+                </For>
             </ul>
             <div class="todo-page-drop-zone">Drop a card here</div>
         </section>
@@ -197,30 +224,36 @@ function CardRow(props: {
     onGap: (after: boolean) => void;
     dragReady: () => boolean;
     clearDropMarks: () => void;
-}) {
+}): JSX.Element {
     let row: HTMLLIElement | undefined;
 
     return (
         <li
             class="todo-page-card"
             ref={row}
-            onDragStart={event => {
+            onDragStart={(event: DragEvent & {currentTarget: HTMLLIElement; target: Element}): void => {
                 event.dataTransfer?.setData("text/plain", props.item.title);
-                if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
+                if (event.dataTransfer) {
+                    event.dataTransfer.effectAllowed = "move";
+                }
                 props.onDragStart();
                 row?.classList.add("todo-page-dragging");
             }}
-            onDragOver={event => {
-                if (!props.dragReady() || !row) return;
+            onDragOver={(event: DragEvent & {currentTarget: HTMLLIElement; target: Element}): void => {
+                if (!(props.dragReady() && row)) {
+                    return;
+                }
                 event.preventDefault();
                 const box = row.getBoundingClientRect();
-                const after = event.clientY > box.top + box.height / 2;
-                props.onGap(after);
+                const isAfter = event.clientY > box.top + box.height / 2;
+                props.onGap(isAfter);
                 props.clearDropMarks();
-                row.classList.add(after ? "todo-page-after" : "todo-page-before");
+                row.classList.add(isAfter ? "todo-page-after" : "todo-page-before");
             }}
-            onDragEnd={() => {
-                if (row) row.draggable = false;
+            onDragEnd={(): void => {
+                if (row) {
+                    row.draggable = false;
+                }
                 row?.classList.remove("todo-page-dragging");
                 props.onDragEnd();
             }}
@@ -228,11 +261,15 @@ function CardRow(props: {
             <div
                 class="todo-page-handle"
                 title="Drag to reorder or move"
-                onMouseDown={() => {
-                    if (row) row.draggable = true;
+                onMouseDown={(): void => {
+                    if (row) {
+                        row.draggable = true;
+                    }
                 }}
-                onMouseUp={() => {
-                    if (row) row.draggable = false;
+                onMouseUp={(): void => {
+                    if (row) {
+                        row.draggable = false;
+                    }
                 }}
             >
                 ⋮⋮⋮
@@ -258,7 +295,7 @@ function CardRow(props: {
     );
 }
 
-function EditCard(props: {item: Card; onSave: (fields: Card) => void; onCancel: () => void}) {
+function EditCard(props: {item: Card; onSave: (fields: Card) => void; onCancel: () => void}): JSX.Element {
     let title: HTMLInputElement | undefined;
     let detail: HTMLTextAreaElement | undefined;
     let deadline: HTMLInputElement | undefined;
@@ -267,9 +304,13 @@ function EditCard(props: {item: Card; onSave: (fields: Card) => void; onCancel: 
         return {title: title?.value ?? "", detail: detail?.value ?? "", deadline: deadline?.value ?? ""};
     }
 
-    function onKeyDown(event: KeyboardEvent) {
-        if (event.key === "Enter" && event.target !== detail) props.onSave(fields());
-        if (event.key === "Escape") props.onCancel();
+    function onKeyDown(event: KeyboardEvent): void {
+        if (event.key === "Enter" && event.target !== detail) {
+            props.onSave(fields());
+        }
+        if (event.key === "Escape") {
+            props.onCancel();
+        }
     }
 
     return (
@@ -279,7 +320,7 @@ function EditCard(props: {item: Card; onSave: (fields: Card) => void; onCancel: 
                 type="text"
                 autocomplete="off"
                 placeholder="Title"
-                ref={element => {
+                ref={(element: HTMLInputElement): void => {
                     title = element;
                     element.value = props.item.title;
                     element.focus();
@@ -289,7 +330,7 @@ function EditCard(props: {item: Card; onSave: (fields: Card) => void; onCancel: 
                 class="g-text-input todo-page-detail"
                 rows={3}
                 placeholder="Detail"
-                ref={element => {
+                ref={(element: HTMLTextAreaElement): void => {
                     detail = element;
                     element.value = props.item.detail;
                 }}
@@ -299,14 +340,14 @@ function EditCard(props: {item: Card; onSave: (fields: Card) => void; onCancel: 
                 <input
                     class="g-text-input"
                     type="date"
-                    ref={element => {
+                    ref={(element: HTMLInputElement): void => {
                         deadline = element;
                         element.value = props.item.deadline;
                     }}
                 />
             </label>
             <span class="todo-page-actions">
-                <button class="g-button g-small" type="button" onClick={() => props.onSave(fields())}>
+                <button class="g-button g-small" type="button" onClick={(): void => props.onSave(fields())}>
                     Save
                 </button>
                 <button class="g-button g-small g-danger" type="button" onClick={props.onCancel}>

@@ -1,5 +1,5 @@
-import assert from "node:assert/strict";
-import {beforeEach, describe, it, vi} from "vitest";
+import {TodoPageContext} from "page/todo/context";
+import {describe, expect, it, vi} from "vitest";
 
 const fake = vi.hoisted(() => ({
     saved: null as unknown,
@@ -9,106 +9,111 @@ const fake = vi.hoisted(() => ({
 }));
 
 vi.mock("util/ajax/api/page/load", () => ({
-    pageLoadAjax: async () => {
-        if (fake.failLoad) throw new Error("db down");
-        return fake.saved;
-    },
+    pageLoadAjax: (): Promise<unknown> => (fake.failLoad ? Promise.reject(new Error("db down")) : Promise.resolve(fake.saved)),
 }));
 
 vi.mock("util/ajax/api/page/save", () => ({
-    pageSaveAjax: async (request: {name: string; data: unknown}) => {
-        if (fake.failSave) throw new Error("db down");
+    pageSaveAjax: (request: {name: string; data: unknown}): Promise<null> => {
+        if (fake.failSave) {
+            return Promise.reject(new Error("db down"));
+        }
         fake.saves.push(request);
-        return null;
+        return Promise.resolve(null);
     },
 }));
 
-import {TodoPageContext} from "../../../src/page/todo/context";
+const card = (title: string, detail = "", deadline = ""): {title: string; detail: string; deadline: string} => ({title, detail, deadline});
+const titles = (todo: TodoPageContext, section: "pending" | "ongoing" | "reviewing"): string[] => todo.store.lists[section].map(item => item.title);
 
-const card = (title: string, detail = "", deadline = "") => ({title, detail, deadline});
-const titles = (todo: TodoPageContext, section: "pending" | "ongoing" | "reviewing") => todo.store.lists[section].map(item => item.title);
-
-beforeEach(() => {
+function setup(): void {
     fake.saved = null;
     fake.failLoad = false;
     fake.failSave = false;
     fake.saves = [];
-});
+}
 
-describe("TodoPageContext", () => {
+describe(TodoPageContext, () => {
     it("shows the error when the load fails", async () => {
+        setup();
         fake.failLoad = true;
         const todo = new TodoPageContext();
         await todo.load();
-        assert.equal(todo.store.loaded, false);
-        assert.equal(todo.store.error, "Failed to load my TODOs: db down");
+        expect(todo.store.loaded).toBe(false);
+        expect(todo.store.error).toBe("Failed to load my TODOs: db down");
     });
 
     it("saves the full lists as todo-items on add", async () => {
+        setup();
         fake.saved = {pending: [card("a")]};
         const todo = new TodoPageContext();
         await todo.load();
         await todo.add("ongoing", {title: "  b  ", detail: " d ", deadline: "2026-12-01"});
-        assert.deepEqual(fake.saves, [{name: "todo-items", data: {pending: [card("a")], ongoing: [card("b", "d", "2026-12-01")], reviewing: []}}]);
+        expect(fake.saves).toStrictEqual([{name: "todo-items", data: {pending: [card("a")], ongoing: [card("b", "d", "2026-12-01")], reviewing: []}}]);
     });
 
     it("does not add or change a TODO with an empty title", async () => {
+        setup();
         fake.saved = {pending: [card("a")]};
         const todo = new TodoPageContext();
         await todo.load();
         await todo.add("pending", {title: "   ", detail: "x", deadline: ""});
         await todo.edit("pending", 0, {title: "", detail: "x", deadline: ""});
-        assert.deepEqual(fake.saves, []);
-        assert.deepEqual(titles(todo, "pending"), ["a"]);
+        expect(fake.saves).toStrictEqual([]);
+        expect(titles(todo, "pending")).toStrictEqual(["a"]);
     });
 
     it("edits the title, the detail and the deadline, and clears the deadline", async () => {
+        setup();
         fake.saved = {pending: [card("a", "", "2026-12-01"), card("b")]};
         const todo = new TodoPageContext();
         await todo.load();
         await todo.edit("pending", 0, {title: " c ", detail: " d ", deadline: ""});
-        assert.deepEqual(todo.store.lists.pending, [card("c", "d", ""), card("b")]);
+        expect(todo.store.lists.pending).toStrictEqual([card("c", "d", ""), card("b")]);
     });
 
     it("removes a TODO", async () => {
+        setup();
         fake.saved = {pending: [card("a"), card("b")]};
         const todo = new TodoPageContext();
         await todo.load();
         await todo.remove("pending", 0);
-        assert.deepEqual(titles(todo, "pending"), ["b"]);
+        expect(titles(todo, "pending")).toStrictEqual(["b"]);
     });
 
     it("moves a TODO to a gap in the same column", async () => {
+        setup();
         fake.saved = {pending: [card("a"), card("b"), card("c")]};
         const todo = new TodoPageContext();
         await todo.load();
         await todo.move("pending", 0, "pending", 3);
-        assert.deepEqual(titles(todo, "pending"), ["b", "c", "a"]);
+        expect(titles(todo, "pending")).toStrictEqual(["b", "c", "a"]);
         await todo.move("pending", 2, "pending", 0);
-        assert.deepEqual(titles(todo, "pending"), ["a", "b", "c"]);
+        expect(titles(todo, "pending")).toStrictEqual(["a", "b", "c"]);
         await todo.move("pending", 1, "pending", 1);
         await todo.move("pending", 1, "pending", 2);
-        assert.equal(fake.saves.length, 2);
+        expect(fake.saves).toHaveLength(2);
     });
 
     it("moves a TODO to a gap in another column and keeps its detail and deadline", async () => {
+        setup();
         fake.saved = {pending: [card("a"), card("b", "d", "2026-12-01")], ongoing: [card("c")]};
         const todo = new TodoPageContext();
         await todo.load();
         await todo.move("pending", 1, "ongoing", 0);
-        assert.deepEqual(todo.store.lists.ongoing, [card("b", "d", "2026-12-01"), card("c")]);
-        assert.deepEqual(titles(todo, "pending"), ["a"]);
+        expect(todo.store.lists.ongoing).toStrictEqual([card("b", "d", "2026-12-01"), card("c")]);
+        expect(titles(todo, "pending")).toStrictEqual(["a"]);
         await todo.move("ongoing", 0, "reviewing", 0);
-        assert.deepEqual(titles(todo, "reviewing"), ["b"]);
+        expect(titles(todo, "reviewing")).toStrictEqual(["b"]);
     });
 
     it("keeps the last saved lists when a save fails", async () => {
+        setup();
         fake.saved = {pending: [card("a")]};
         const todo = new TodoPageContext();
         await todo.load();
         fake.failSave = true;
         await todo.add("pending", {title: "b", detail: "", deadline: ""});
-        assert.deepEqual(titles(todo, "pending"), ["a"]);
-        assert.equal(todo.store.error, "Failed to save: db down");
+        expect(titles(todo, "pending")).toStrictEqual(["a"]);
+        expect(todo.store.error).toBe("Failed to save: db down");
     });
 });
