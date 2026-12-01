@@ -2,7 +2,7 @@ use crate::router::api::page::name::check_name;
 
 #[test]
 fn check_name_accepts_letters_digits_and_dash() {
-    assert!(check_name("todo-items-2").is_ok());
+    check_name("todo-items-2").unwrap();
 }
 
 #[test]

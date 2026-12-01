@@ -5,6 +5,8 @@ pub(crate) mod router;
 #[cfg(test)]
 mod tests;
 
+use std::fs;
+use std::io::{Write as _, stdout};
 use std::sync::Arc;
 
 use tokio::net::TcpListener;
@@ -21,7 +23,7 @@ const ADDR: &str = "127.0.0.1:47322";
 
 #[tokio::main]
 async fn main() -> Result<(), Exception> {
-    std::fs::create_dir_all(DATA_DIR).map_err(|e| {
+    fs::create_dir_all(DATA_DIR).map_err(|e| {
         exception!(
             code = error_code::INTERNAL_ERROR,
             format!("failed to create {DATA_DIR}: {e}")
@@ -34,7 +36,7 @@ async fn main() -> Result<(), Exception> {
             format!("failed to bind {ADDR}: {e}")
         )
     })?;
-    println!("listening on http://{ADDR}");
+    let _ = writeln!(stdout(), "listening on http://{ADDR}");
     axum::serve(listener, router::router(AppState { db: Arc::new(db) }))
         .await
         .map_err(|e| {

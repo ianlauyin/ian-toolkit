@@ -3,7 +3,7 @@ mod json_message;
 pub(crate) mod state;
 
 use axum::Router;
-use axum::middleware::from_fn;
+use axum::middleware::{from_fn, map_response};
 
 use ian_framework_rs::http::middleware;
 use ian_framework_rs::http::router::health_router;
@@ -19,5 +19,5 @@ pub(crate) fn router(state: AppState) -> Router {
         .merge(spa_router().layer(from_fn(middleware::security_headers)))
         .merge(version_router())
         .merge(health_router())
-        .layer(axum::middleware::map_response(json_message))
+        .layer(map_response(json_message))
 }

@@ -1,7 +1,7 @@
 use std::sync::{Mutex, MutexGuard};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, OptionalExtension as _, params};
 use serde_json::Value;
 
 use ian_framework_rs::exception;
@@ -51,8 +51,7 @@ impl Db {
     pub(crate) fn save_page(&self, name: &str, data: &Value) -> Result<(), Exception> {
         let saved_at = SystemTime::now()
             .duration_since(UNIX_EPOCH)
-            .map(|d| d.as_secs() as i64)
-            .unwrap_or(0);
+            .map_or(0, |d| d.as_secs().cast_signed());
         self.lock()
             .execute(
                 "INSERT INTO page (name, data, saved_at) VALUES (?1, ?2, ?3) \
