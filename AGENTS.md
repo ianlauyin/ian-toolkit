@@ -6,6 +6,10 @@ Write all text in ASD-STE100 (Simplified Technical English).
 
 When you fix a bug or find the cause of an error, give evidence for each claim.
 
+## Secret
+
+The secrets are in `.env` at the workspace root. The values in a `.env` file are secrets. Do not read the values. You can use the values in a command.
+
 ## Report
 
 - Write all reports in HTML.
