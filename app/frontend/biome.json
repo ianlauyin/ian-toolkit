@@ -2,7 +2,7 @@
     "vcs": {
         "enabled": true,
         "clientKind": "git",
-        "root": "..",
+        "root": "../..",
         "useIgnoreFile": true
     },
     "files": {

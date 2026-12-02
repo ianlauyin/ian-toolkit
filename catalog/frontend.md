@@ -6,11 +6,11 @@
 
 | path | description | decision |
 | --- | --- | --- |
-| `frontend/index.html` | App name | |
-| `frontend/vite.config.ts` | Build and dev server | The build writes to `backend/frontend/dist`, because the server starts in `backend/` and reads `frontend/dist` from its working folder. |
-| `frontend/src/index.tsx` | Page routes | The page does not use Logger. |
-| `frontend/src/context.ts` | Version | The page reloads when `GET /version` returns a different version. |
-| `frontend/src/component/Shell/` | Nav | |
-| `frontend/src/style/tokens.css` | Design tokens | The page uses a warm ivory background, a clay accent, and serif headings. |
-| `frontend/src/style/theme-dark.css` | Dark tokens | |
-| `frontend/src/page/todo/` | TODO board | A save that has the list important or the list items, or a card field text, loads into Pending. |
+| `app/frontend/index.html` | App name | |
+| `app/frontend/vite.config.ts` | Build and dev server | The build writes to `app/backend/frontend/dist`, because the server starts in `app/backend/` and reads `frontend/dist` from its working folder. |
+| `app/frontend/src/index.tsx` | Page routes | The page does not use Logger. |
+| `app/frontend/src/context.ts` | Version | The page reloads when `GET /version` returns a different version. |
+| `app/frontend/src/component/Shell/` | Nav | |
+| `app/frontend/src/style/tokens.css` | Design tokens | The page uses a warm ivory background, a clay accent, and serif headings. |
+| `app/frontend/src/style/theme-dark.css` | Dark tokens | |
+| `app/frontend/src/page/todo/` | TODO board | A save that has the list important or the list items, or a card field text, loads into Pending. |

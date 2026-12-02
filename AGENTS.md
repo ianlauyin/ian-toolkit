@@ -1,7 +1,7 @@
 # Ian's ToolKit
 
-Before you read or change a file in `backend/`, read `catalog/backend.md`.
-Before you read or change a file in `frontend/`, read `catalog/frontend.md`.
+Before you read or change a file in `app/backend/`, read `catalog/backend.md`.
+Before you read or change a file in `app/frontend/`, read `catalog/frontend.md`.
 
 ## Rules
 
@@ -23,7 +23,7 @@ Always value performance/efficiency/simplicity over strict correctness/defensive
 ### frontend
 
 - After a refactor:
-  1. cd to `frontend/`.
+  1. cd to `app/frontend/`.
   2. Run `pnpm format --write`.
   3. Run `pnpm check`, fix all the errors that it shows.
 
@@ -32,6 +32,6 @@ Always value performance/efficiency/simplicity over strict correctness/defensive
 - Use JSON for the request and the response. Use a different format only for a route that needs a body that is not JSON.
 - Do not put a secret, a token, a query string or an env value in a log message or an error message.
 - After a refactor:
-  1. cd to `backend/`.
+  1. cd to `app/backend/`.
   2. Run `cargo fmt`, `cargo test` and `cargo clippy`, fix all the errors that they show.
   3. Run `ian-lint be ..`, fix all the errors that it shows.

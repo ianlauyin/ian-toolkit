@@ -48,7 +48,7 @@ impl Db {
         }
     }
 
-    pub(crate) fn save_page(&self, name: &str, data: &Value) -> Result<(), Exception> {
+    pub(crate) fn save_page(&self, name: &str, data: &str) -> Result<(), Exception> {
         let saved_at = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map_or(0, |d| d.as_secs().cast_signed());
@@ -56,7 +56,7 @@ impl Db {
             .execute(
                 "INSERT INTO page (name, data, saved_at) VALUES (?1, ?2, ?3) \
                  ON CONFLICT (name) DO UPDATE SET data = ?2, saved_at = ?3",
-                params![name, data.to_string(), saved_at],
+                params![name, data, saved_at],
             )
             .map(|_| ())
             .map_err(|e| exception!(code = error_code::BAD_GATEWAY, e.to_string()))

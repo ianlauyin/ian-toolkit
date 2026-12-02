@@ -1,5 +1,6 @@
 mod db;
 mod env;
+mod model;
 pub(crate) mod router;
 
 #[cfg(test)]

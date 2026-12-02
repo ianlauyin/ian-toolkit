@@ -10,10 +10,10 @@
 conf/
 
 # App
-backend/target/
-backend/data/
-backend/frontend/dist/
-frontend/node_modules/
+app/backend/target/
+app/backend/data/
+app/backend/frontend/dist/
+app/frontend/node_modules/
 
 # Reports
 report/

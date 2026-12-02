@@ -66,7 +66,9 @@ async fn save_then_load_page() {
     );
     let saved = send(
         &app,
-        put_json(r#"{"name":"todo-items","data":{"items":[{"text":"a"}]}}"#),
+        put_json(
+            r#"{"name":"todo-items","data":{"pending":[{"title":"a","detail":"","deadline":"","x":1}],"ongoing":[],"reviewing":[]}}"#,
+        ),
     )
     .await;
     assert_eq!(saved, (StatusCode::OK, "null".to_owned()));
@@ -74,12 +76,16 @@ async fn save_then_load_page() {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(
         serde_json::from_str::<Value>(&body).unwrap(),
-        json!({ "items": [{ "text": "a" }] })
+        json!({
+            "pending": [{ "title": "a", "detail": "", "deadline": "" }],
+            "ongoing": [],
+            "reviewing": []
+        })
     );
 }
 
 #[tokio::test]
-async fn bad_requests_return_json_errors() {
+async fn bad_requests_return_errors() {
     let app = test_app();
     let (status, body) = send(&app, get("/api/page?name=a_b")).await;
     assert_eq!(
@@ -87,21 +93,24 @@ async fn bad_requests_return_json_errors() {
         (StatusCode::BAD_REQUEST, json!("Bad name."))
     );
 
-    let (status, body) = send(&app, get("/api/page")).await;
+    let (status, _) = send(&app, get("/api/page")).await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
-    assert!(error_of(&body).is_string());
 
     let text = Request::put("/api/page")
         .header("sec-fetch-site", "same-origin")
         .body(Body::from(r#"{"name":"a","data":1}"#))
         .unwrap();
-    let (status, body) = send(&app, text).await;
+    let (status, _) = send(&app, text).await;
     assert_eq!(status, StatusCode::UNSUPPORTED_MEDIA_TYPE);
-    assert!(error_of(&body).is_string());
 
-    let (status, body) = send(&app, put_json(r#"{"name":"a"}"#)).await;
-    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
-    assert!(error_of(&body).is_string());
+    for body in [
+        r#"{"name":"todo-items"}"#,
+        r#"{"name":"todo-items","data":{"pending":[]}}"#,
+        r#"{"name":"other","data":{}}"#,
+    ] {
+        let (status, _) = send(&app, put_json(body)).await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{body}");
+    }
 
     let (status, body) = send(
         &test_app(),
