@@ -1,22 +1,24 @@
-# Ian's ToolKit
+# Ian's Agentic Center
+
+Write all text in ASD-STE100 (Simplified Technical English).
+
+## Debugging
+
+When you fix a bug or find the cause of an error, give evidence for each claim.
+
+## Report
+
+- Write all reports in HTML.
+- Put all reports under this repo `report/`.
+
+# App
 
 Before you read or change a file in `app/backend/`, read `catalog/backend.md`.
 Before you read or change a file in `app/frontend/`, read `catalog/frontend.md`.
 
-## Rules
-
-| File | When to read |
-| --- | --- |
-| `rules/debugging.md` | Before you fix a bug or find the cause of an error |
-| `rules/env-file.md` | Before you read a file, run a command or use an env variable |
-| `rules/git-convention.md` | Before you make a git commit |
-| `rules/report.md` | Before you write a report |
-| `rules/writing.md` | Before you write or update a markdown file |
-
 ## Coding style
 
-Always value performance/efficiency/simplicity over strict correctness/defensive design, let me know if there is any trade off to make.
-
+- Always value performance/efficiency/simplicity over strict correctness/defensive design, let me know if there is any trade off to make.
 - Keep comments minimal and focused on intent or non-obvious behaviour
 - Prefer straightforward code over unnecessary encapsulation and abstraction
 
