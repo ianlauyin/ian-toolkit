@@ -17,6 +17,7 @@ use ian_framework_rs::exception::Exception;
 use ian_framework_rs::http::error_code;
 
 use crate::db::Db;
+use crate::db::log;
 use crate::env::DATA_DIR;
 use crate::router::state::AppState;
 
@@ -38,12 +39,18 @@ async fn main() -> Result<(), Exception> {
         )
     })?;
     let _ = writeln!(stdout(), "listening on http://{ADDR}");
-    axum::serve(listener, router::router(AppState { db }))
-        .await
-        .map_err(|e| {
-            exception!(
-                code = error_code::INTERNAL_ERROR,
-                format!("server failed: {e}")
-            )
-        })
+    axum::serve(
+        listener,
+        router::router(AppState {
+            db,
+            log_servers: log::servers().into(),
+        }),
+    )
+    .await
+    .map_err(|e| {
+        exception!(
+            code = error_code::INTERNAL_ERROR,
+            format!("server failed: {e}")
+        )
+    })
 }

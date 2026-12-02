@@ -7,6 +7,7 @@ import "./index.css";
 const PAGES = [
     {path: "/todo", title: "TODO"},
     {path: "/reports", title: "Report"},
+    {path: "/logs", title: "Logs"},
 ];
 
 export interface Props {
