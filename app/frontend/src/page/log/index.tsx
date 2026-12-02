@@ -27,7 +27,11 @@ export function LogPage(): JSX.Element {
         if (page.store.apps.length === 0) {
             return "No app in this log server.";
         }
-        return `Page ${page.store.page} of ${pages()} · ${page.store.total} events`;
+        if (page.store.events.length === 0) {
+            return "No event.";
+        }
+        const first = (page.store.page - 1) * PAGE_SIZE + 1;
+        return `${first}–${first + page.store.events.length - 1} of ${page.store.total} events · Page ${page.store.page} of ${pages()}`;
     };
     const arrow = (column: string): string => {
         if (page.store.sort !== column) {
@@ -118,6 +122,13 @@ export function LogPage(): JSX.Element {
                 </For>
             </form>
             <p class="log-page-bar">
+                <button class="g-button" type="button" aria-disabled={page.store.loading || page.store.page <= 1 ? "true" : "false"} onClick={(): void => openPage(page.store.page - 1)}>
+                    Previous
+                </button>
+                <button class="g-button" type="button" aria-disabled={page.store.loading || page.store.page >= pages() ? "true" : "false"} onClick={(): void => openPage(page.store.page + 1)}>
+                    Next
+                </button>
+                <span class={page.store.error ? "g-error" : "g-note"}>{status()}</span>
                 <button
                     class="g-button"
                     type="button"
@@ -130,13 +141,6 @@ export function LogPage(): JSX.Element {
                 >
                     Sync
                 </button>
-                <button class="g-button" type="button" aria-disabled={page.store.loading || page.store.page <= 1 ? "true" : "false"} onClick={(): void => openPage(page.store.page - 1)}>
-                    Previous
-                </button>
-                <button class="g-button" type="button" aria-disabled={page.store.loading || page.store.page >= pages() ? "true" : "false"} onClick={(): void => openPage(page.store.page + 1)}>
-                    Next
-                </button>
-                <span class={page.store.error ? "g-error" : "g-note"}>{status()}</span>
             </p>
             <div class="log-page-list" hidden={page.store.apps.length === 0}>
                 <table class="log-page-table">
