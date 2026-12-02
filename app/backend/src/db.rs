@@ -1,68 +1,47 @@
-use std::sync::{Mutex, MutexGuard};
-use std::time::{SystemTime, UNIX_EPOCH};
+pub(crate) mod todo;
 
-use rusqlite::{Connection, OptionalExtension as _, params};
-use serde_json::Value;
+use sqlx::SqlitePool;
+use sqlx::sqlite::SqliteConnectOptions;
+use sqlx::sqlite::SqlitePoolOptions;
 
 use ian_framework_rs::exception;
 use ian_framework_rs::exception::Exception;
 use ian_framework_rs::http::error_code;
 
-const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS page (name TEXT PRIMARY KEY, data TEXT NOT NULL, saved_at INTEGER NOT NULL)";
+const SCHEMA: &str = "CREATE TABLE IF NOT EXISTS todo (section TEXT NOT NULL, position INTEGER NOT NULL, title TEXT NOT NULL, detail TEXT NOT NULL, deadline TEXT NOT NULL, PRIMARY KEY (section, position));";
 
+#[derive(Clone)]
 pub(crate) struct Db {
-    conn: Mutex<Connection>,
+    pool: SqlitePool,
 }
 
 impl Db {
-    pub(crate) fn open(path: &str) -> Result<Self, Exception> {
-        let conn = Connection::open(path).map_err(|e| {
+    pub(crate) async fn open(path: &str) -> Result<Self, Exception> {
+        let options = if path == ":memory:" {
+            SqliteConnectOptions::new().in_memory(true)
+        } else {
+            SqliteConnectOptions::new()
+                .filename(path)
+                .create_if_missing(true)
+        };
+        let pool = SqlitePoolOptions::new()
+            .max_connections(1)
+            .idle_timeout(None)
+            .max_lifetime(None)
+            .connect_with(options)
+            .await
+            .map_err(|e| {
+                exception!(
+                    code = error_code::INTERNAL_ERROR,
+                    format!("failed to open {path}: {e}")
+                )
+            })?;
+        sqlx::raw_sql(SCHEMA).execute(&pool).await.map_err(|e| {
             exception!(
                 code = error_code::INTERNAL_ERROR,
-                format!("failed to open {path}: {e}")
+                format!("failed to create the tables: {e}")
             )
         })?;
-        conn.execute_batch(SCHEMA).map_err(|e| {
-            exception!(
-                code = error_code::INTERNAL_ERROR,
-                format!("failed to create table page: {e}")
-            )
-        })?;
-        Ok(Self {
-            conn: Mutex::new(conn),
-        })
-    }
-
-    pub(crate) fn load_page(&self, name: &str) -> Result<Value, Exception> {
-        let data: Option<String> = self
-            .lock()
-            .query_row("SELECT data FROM page WHERE name = ?1", [name], |row| {
-                row.get(0)
-            })
-            .optional()
-            .map_err(|e| exception!(code = error_code::BAD_GATEWAY, e.to_string()))?;
-        match data {
-            Some(data) => serde_json::from_str(&data)
-                .map_err(|e| exception!(code = error_code::BAD_GATEWAY, e.to_string())),
-            None => Ok(Value::Null),
-        }
-    }
-
-    pub(crate) fn save_page(&self, name: &str, data: &str) -> Result<(), Exception> {
-        let saved_at = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map_or(0, |d| d.as_secs().cast_signed());
-        self.lock()
-            .execute(
-                "INSERT INTO page (name, data, saved_at) VALUES (?1, ?2, ?3) \
-                 ON CONFLICT (name) DO UPDATE SET data = ?2, saved_at = ?3",
-                params![name, data, saved_at],
-            )
-            .map(|_| ())
-            .map_err(|e| exception!(code = error_code::BAD_GATEWAY, e.to_string()))
-    }
-
-    pub(crate) fn lock(&self) -> MutexGuard<'_, Connection> {
-        self.conn.lock().unwrap_or_else(|e| e.into_inner())
+        Ok(Self { pool })
     }
 }

@@ -1,11 +1,9 @@
 import {PageContext} from "ian-framework-fe";
 import {flush} from "solid-js";
-import {pageLoadAjax} from "util/ajax/api/page/load";
-import {pageSaveAjax} from "util/ajax/api/page/save";
-import {normalize, type RawTodo, type TodoLists} from "util/todo";
+import {todoCardsListAjax} from "util/ajax/api/todo/cards/list";
+import {todoCardsReplaceAjax} from "util/ajax/api/todo/cards/replace";
+import type {TodoLists} from "util/todo";
 import type {Card, Section, TodoEdit, TodoPageStore} from "./type";
-
-const PAGE_NAME = "todo-items";
 
 const emptyLists = (): TodoLists => ({pending: [], ongoing: [], reviewing: []});
 
@@ -25,7 +23,7 @@ const initialState: TodoPageStore = {
 };
 
 export class TodoPageContext extends PageContext<TodoPageStore> {
-    protected readonly name = PAGE_NAME;
+    protected readonly name = "todo";
     private readonly setStore = this.setState;
 
     constructor() {
@@ -34,9 +32,9 @@ export class TodoPageContext extends PageContext<TodoPageStore> {
 
     async load(): Promise<void> {
         try {
-            const data = await pageLoadAjax({name: PAGE_NAME});
+            const data = await todoCardsListAjax();
             this.setStore(state => {
-                state.lists = normalize(data as RawTodo);
+                state.lists = data;
             });
             this.setStore(state => {
                 state.loaded = true;
@@ -106,7 +104,7 @@ export class TodoPageContext extends PageContext<TodoPageStore> {
 
     private async save(next: TodoLists): Promise<void> {
         try {
-            await pageSaveAjax({name: PAGE_NAME, data: next});
+            await todoCardsReplaceAjax(next);
             this.setStore(state => {
                 state.lists = next;
             });

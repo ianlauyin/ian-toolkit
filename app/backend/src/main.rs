@@ -1,6 +1,5 @@
 mod db;
 mod env;
-mod model;
 pub(crate) mod router;
 
 #[cfg(test)]
@@ -8,10 +7,7 @@ mod tests;
 
 use std::fs;
 use std::io::{Write as _, stdout};
-use std::sync::Arc;
-
 use tokio::net::TcpListener;
-
 use ian_framework_rs::exception;
 use ian_framework_rs::exception::Exception;
 use ian_framework_rs::http::error_code;
@@ -30,7 +26,7 @@ async fn main() -> Result<(), Exception> {
             format!("failed to create {DATA_DIR}: {e}")
         )
     })?;
-    let db = Db::open(&format!("{DATA_DIR}/app.db"))?;
+    let db = Db::open(&format!("{DATA_DIR}/app.db")).await?;
     let listener = TcpListener::bind(ADDR).await.map_err(|e| {
         exception!(
             code = error_code::INTERNAL_ERROR,
@@ -38,7 +34,7 @@ async fn main() -> Result<(), Exception> {
         )
     })?;
     let _ = writeln!(stdout(), "listening on http://{ADDR}");
-    axum::serve(listener, router::router(AppState { db: Arc::new(db) }))
+    axum::serve(listener, router::router(AppState { db }))
         .await
         .map_err(|e| {
             exception!(

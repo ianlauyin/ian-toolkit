@@ -1,34 +1,32 @@
-use std::panic::{AssertUnwindSafe, catch_unwind};
-use std::sync::Arc;
+use crate::db::Db;
+use crate::db::todo;
+use crate::db::todo::Card;
+use crate::db::todo::Lists;
 
-use serde_json::{Value, json};
-
-use crate::db::*;
-
-#[test]
-fn load_page_without_save_returns_null() {
-    let db = Db::open(":memory:").unwrap();
-    assert_eq!(db.load_page("todo-items").unwrap(), Value::Null);
-}
-
-#[test]
-fn save_page_replaces_last_save() {
-    let db = Db::open(":memory:").unwrap();
-    db.save_page("todo-items", r#"{"items":[{"text":"a"}]}"#)
-        .unwrap();
-    db.save_page("todo-items", r#"{"items":[]}"#).unwrap();
-    assert_eq!(db.load_page("todo-items").unwrap(), json!({ "items": [] }));
-}
-
-#[test]
-fn a_poisoned_lock_still_loads_the_page() {
-    let db = Arc::new(Db::open(":memory:").unwrap());
-    db.save_page("todo-items", r#"{"items":[]}"#).unwrap();
-    let cloned = Arc::clone(&db);
-    let panicked = catch_unwind(AssertUnwindSafe(|| {
-        let _guard = cloned.lock();
-        panic!("request");
-    }));
-    assert!(panicked.is_err());
-    assert_eq!(db.load_page("todo-items").unwrap(), json!({ "items": [] }));
+#[tokio::test]
+async fn replace_todo_keeps_the_section_and_the_order_of_each_card() {
+    let db = Db::open(":memory:").await.unwrap();
+    let card = |title: &str| Card {
+        title: title.to_owned(),
+        detail: "d".to_owned(),
+        deadline: "2026-12-01".to_owned(),
+    };
+    assert_eq!(todo::list(&db).await.unwrap(), Lists::default());
+    todo::replace(
+        &db,
+        &Lists {
+            pending: vec![card("x")],
+            ongoing: vec![],
+            reviewing: vec![],
+        },
+    )
+    .await
+    .unwrap();
+    let lists = Lists {
+        pending: vec![card("b"), card("a")],
+        ongoing: vec![],
+        reviewing: vec![card("c")],
+    };
+    todo::replace(&db, &lists).await.unwrap();
+    assert_eq!(todo::list(&db).await.unwrap(), lists);
 }

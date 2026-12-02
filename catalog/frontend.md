@@ -13,4 +13,4 @@
 | `app/frontend/src/component/Shell/` | Nav | |
 | `app/frontend/src/style/tokens.css` | Design tokens | The page uses a warm ivory background, a clay accent, and serif headings. |
 | `app/frontend/src/style/theme-dark.css` | Dark tokens | |
-| `app/frontend/src/page/todo/` | TODO board | A save that has the list important or the list items, or a card field text, loads into Pending. |
+| `app/frontend/src/page/todo/` | TODO board | Each change replaces all the cards in the DB. |

@@ -5,15 +5,15 @@ const fake = vi.hoisted(() => ({
     saved: null as unknown,
     failLoad: false,
     failSave: false,
-    saves: [] as {name: string; data: unknown}[],
+    saves: [] as unknown[],
 }));
 
-vi.mock("util/ajax/api/page/load", () => ({
-    pageLoadAjax: (): Promise<unknown> => (fake.failLoad ? Promise.reject(new Error("db down")) : Promise.resolve(fake.saved)),
+vi.mock("util/ajax/api/todo/cards/list", () => ({
+    todoCardsListAjax: (): Promise<unknown> => (fake.failLoad ? Promise.reject(new Error("db down")) : Promise.resolve(fake.saved)),
 }));
 
-vi.mock("util/ajax/api/page/save", () => ({
-    pageSaveAjax: (request: {name: string; data: unknown}): Promise<null> => {
+vi.mock("util/ajax/api/todo/cards/replace", () => ({
+    todoCardsReplaceAjax: (request: unknown): Promise<null> => {
         if (fake.failSave) {
             return Promise.reject(new Error("db down"));
         }
@@ -25,8 +25,8 @@ vi.mock("util/ajax/api/page/save", () => ({
 const card = (title: string, detail = "", deadline = ""): {title: string; detail: string; deadline: string} => ({title, detail, deadline});
 const titles = (todo: TodoPageContext, section: "pending" | "ongoing" | "reviewing"): string[] => todo.state.lists[section].map(item => item.title);
 
-function setup(): void {
-    fake.saved = null;
+function setup(saved: object = {}): void {
+    fake.saved = {pending: [], ongoing: [], reviewing: [], ...saved};
     fake.failLoad = false;
     fake.failSave = false;
     fake.saves = [];
@@ -42,18 +42,16 @@ describe(TodoPageContext, () => {
         expect(todo.state.error).toBe("Failed to load my TODOs: db down");
     });
 
-    it("saves the full lists as todo-items on add", async () => {
-        setup();
-        fake.saved = {pending: [card("a")]};
+    it("saves the full lists on add", async () => {
+        setup({pending: [card("a")]});
         const todo = new TodoPageContext();
         await todo.load();
         await todo.add("ongoing", {title: "  b  ", detail: " d ", deadline: "2026-12-01"});
-        expect(fake.saves).toStrictEqual([{name: "todo-items", data: {pending: [card("a")], ongoing: [card("b", "d", "2026-12-01")], reviewing: []}}]);
+        expect(fake.saves).toStrictEqual([{pending: [card("a")], ongoing: [card("b", "d", "2026-12-01")], reviewing: []}]);
     });
 
     it("does not add or change a TODO with an empty title", async () => {
-        setup();
-        fake.saved = {pending: [card("a")]};
+        setup({pending: [card("a")]});
         const todo = new TodoPageContext();
         await todo.load();
         await todo.add("pending", {title: "   ", detail: "x", deadline: ""});
@@ -63,8 +61,7 @@ describe(TodoPageContext, () => {
     });
 
     it("edits the title, the detail and the deadline, and clears the deadline", async () => {
-        setup();
-        fake.saved = {pending: [card("a", "", "2026-12-01"), card("b")]};
+        setup({pending: [card("a", "", "2026-12-01"), card("b")]});
         const todo = new TodoPageContext();
         await todo.load();
         await todo.edit("pending", 0, {title: " c ", detail: " d ", deadline: ""});
@@ -72,8 +69,7 @@ describe(TodoPageContext, () => {
     });
 
     it("removes a TODO", async () => {
-        setup();
-        fake.saved = {pending: [card("a"), card("b")]};
+        setup({pending: [card("a"), card("b")]});
         const todo = new TodoPageContext();
         await todo.load();
         await todo.remove("pending", 0);
@@ -81,8 +77,7 @@ describe(TodoPageContext, () => {
     });
 
     it("moves a TODO to a gap in the same column", async () => {
-        setup();
-        fake.saved = {pending: [card("a"), card("b"), card("c")]};
+        setup({pending: [card("a"), card("b"), card("c")]});
         const todo = new TodoPageContext();
         await todo.load();
         await todo.move("pending", 0, "pending", 3);
@@ -95,8 +90,7 @@ describe(TodoPageContext, () => {
     });
 
     it("moves a TODO to a gap in another column and keeps its detail and deadline", async () => {
-        setup();
-        fake.saved = {pending: [card("a"), card("b", "d", "2026-12-01")], ongoing: [card("c")]};
+        setup({pending: [card("a"), card("b", "d", "2026-12-01")], ongoing: [card("c")]});
         const todo = new TodoPageContext();
         await todo.load();
         await todo.move("pending", 1, "ongoing", 0);
@@ -107,8 +101,7 @@ describe(TodoPageContext, () => {
     });
 
     it("keeps the last saved lists when a save fails", async () => {
-        setup();
-        fake.saved = {pending: [card("a")]};
+        setup({pending: [card("a")]});
         const todo = new TodoPageContext();
         await todo.load();
         fake.failSave = true;

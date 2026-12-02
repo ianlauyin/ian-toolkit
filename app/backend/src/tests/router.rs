@@ -1,7 +1,3 @@
-mod api;
-
-use std::sync::Arc;
-
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::Request;
@@ -15,9 +11,9 @@ use crate::db::Db;
 use crate::router::router;
 use crate::router::state::AppState;
 
-fn test_app() -> Router {
+async fn test_app() -> Router {
     router(AppState {
-        db: Arc::new(Db::open(":memory:").unwrap()),
+        db: Db::open(":memory:").await.unwrap(),
     })
 }
 
@@ -36,7 +32,7 @@ fn get(uri: &str) -> Request<Body> {
 }
 
 fn put_json(body: &str) -> Request<Body> {
-    Request::put("/api/page")
+    Request::put("/api/todo/cards")
         .header("sec-fetch-site", "same-origin")
         .header(CONTENT_TYPE, "application/json")
         .body(Body::from(body.to_owned()))
@@ -49,7 +45,7 @@ fn error_of(body: &str) -> Value {
 
 #[tokio::test]
 async fn health_returns_ok() {
-    let (status, body) = send(&test_app(), get("/health")).await;
+    let (status, body) = send(&test_app().await, get("/health")).await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(
         serde_json::from_str::<Value>(&body).unwrap(),
@@ -58,21 +54,23 @@ async fn health_returns_ok() {
 }
 
 #[tokio::test]
-async fn save_then_load_page() {
-    let app = test_app();
+async fn replace_then_list_todo_cards() {
+    let app = test_app().await;
+    let (status, body) = send(&app, get("/api/todo/cards")).await;
+    assert_eq!(status, StatusCode::OK);
     assert_eq!(
-        send(&app, get("/api/page?name=todo-items")).await,
-        (StatusCode::OK, "null".to_owned())
+        serde_json::from_str::<Value>(&body).unwrap(),
+        json!({ "pending": [], "ongoing": [], "reviewing": [] })
     );
     let saved = send(
         &app,
         put_json(
-            r#"{"name":"todo-items","data":{"pending":[{"title":"a","detail":"","deadline":"","x":1}],"ongoing":[],"reviewing":[]}}"#,
+            r#"{"pending":[{"title":"a","detail":"","deadline":"","x":1}],"ongoing":[],"reviewing":[]}"#,
         ),
     )
     .await;
     assert_eq!(saved, (StatusCode::OK, "null".to_owned()));
-    let (status, body) = send(&app, get("/api/page?name=todo-items")).await;
+    let (status, body) = send(&app, get("/api/todo/cards")).await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(
         serde_json::from_str::<Value>(&body).unwrap(),
@@ -86,37 +84,20 @@ async fn save_then_load_page() {
 
 #[tokio::test]
 async fn bad_requests_return_errors() {
-    let app = test_app();
-    let (status, body) = send(&app, get("/api/page?name=a_b")).await;
-    assert_eq!(
-        (status, error_of(&body)),
-        (StatusCode::BAD_REQUEST, json!("Bad name."))
-    );
-
-    let (status, _) = send(&app, get("/api/page")).await;
-    assert_eq!(status, StatusCode::BAD_REQUEST);
-
-    let text = Request::put("/api/page")
+    let app = test_app().await;
+    let text = Request::put("/api/todo/cards")
         .header("sec-fetch-site", "same-origin")
-        .body(Body::from(r#"{"name":"a","data":1}"#))
+        .body(Body::from(r#"{"pending":[],"ongoing":[],"reviewing":[]}"#))
         .unwrap();
     let (status, _) = send(&app, text).await;
     assert_eq!(status, StatusCode::UNSUPPORTED_MEDIA_TYPE);
 
-    for body in [
-        r#"{"name":"todo-items"}"#,
-        r#"{"name":"todo-items","data":{"pending":[]}}"#,
-        r#"{"name":"other","data":{}}"#,
-    ] {
-        let (status, _) = send(&app, put_json(body)).await;
-        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{body}");
-    }
+    let (status, _) = send(&app, put_json(r#"{"pending":[]}"#)).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
 
     let (status, body) = send(
-        &test_app(),
-        Request::get("/api/page?name=todo-items")
-            .body(Body::empty())
-            .unwrap(),
+        &app,
+        Request::get("/api/todo/cards").body(Body::empty()).unwrap(),
     )
     .await;
     assert_eq!(status, StatusCode::FORBIDDEN);

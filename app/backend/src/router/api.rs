@@ -1,4 +1,4 @@
-pub(crate) mod page;
+mod todo;
 
 use axum::Router;
 use axum::middleware::from_fn;
@@ -9,7 +9,7 @@ use crate::router::state::AppState;
 
 pub(super) fn api(state: AppState) -> Router {
     Router::new()
-        .merge(page::page())
+        .merge(todo::todo())
         .layer(from_fn(middleware::require_same_origin))
         .layer(from_fn(middleware::no_store))
         .layer(from_fn(middleware::security_headers))
