@@ -1,0 +1,123 @@
+#log-page {
+    .log-page-bar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 12px 0;
+    }
+
+    .log-page-input {
+        width: 200px;
+    }
+
+    .log-page-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 0 4px 0 10px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-pill);
+        background: var(--gradient-panel);
+        font-size: 12px;
+
+        > button {
+            font: inherit;
+            padding: 0 6px;
+            border: 0;
+            background: none;
+            color: var(--muted);
+            cursor: pointer;
+        }
+    }
+
+    .log-page-sort {
+        font: inherit;
+        font-weight: 600;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        cursor: pointer;
+
+        &:hover {
+            color: var(--accent);
+        }
+    }
+
+    .log-page-apps {
+        margin-top: 0;
+        font-size: 13px;
+    }
+
+    .log-page-list {
+        overflow-x: auto;
+    }
+
+    .log-page-table {
+        border-collapse: collapse;
+        background: var(--gradient-panel);
+        font-size: 12px;
+    }
+
+    .log-page-cell {
+        padding: 6px 10px;
+        border: 1px solid var(--line);
+        text-align: left;
+        vertical-align: top;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        width: var(--width);
+        min-width: var(--width);
+        max-width: var(--width);
+        --width: 320px;
+        color: var(--text);
+
+        &:is(th) {
+            color: var(--muted);
+        }
+
+        &.log-page-column-ts {
+            --width: 160px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        &.log-page-column-action {
+            --width: 220px;
+        }
+
+        &.log-page-column-latency_ms {
+            --width: 110px;
+        }
+
+        &.log-page-column-level {
+            --width: 80px;
+        }
+    }
+
+    .log-page-info > .log-page-column-level {
+        color: var(--info);
+    }
+
+    .log-page-warn > .log-page-cell {
+        &:first-child {
+            border-left: 3px solid var(--warn);
+        }
+
+        &.log-page-column-level {
+            color: var(--warn);
+            font-weight: 600;
+        }
+    }
+
+    .log-page-error > .log-page-cell {
+        &:first-child {
+            border-left: 3px solid var(--bad);
+        }
+
+        &.log-page-column-level {
+            color: var(--bad);
+            font-weight: 600;
+        }
+    }
+}

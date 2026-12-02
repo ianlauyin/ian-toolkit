@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::Request;
@@ -8,12 +10,24 @@ use serde_json::json;
 use tower::ServiceExt as _;
 
 use crate::db::Db;
+use crate::db::log::LogServer;
+use crate::db::log::pool;
 use crate::router::router;
 use crate::router::state::AppState;
 
 async fn test_app() -> Router {
     router(AppState {
         db: Db::open(":memory:").await.unwrap(),
+        log_servers: Arc::new([
+            LogServer {
+                name: "a".to_owned(),
+                pool: pool("env:A_DB", "A_DB=postgres://u:p@127.0.0.1:1/logs"),
+            },
+            LogServer {
+                name: "b".to_owned(),
+                pool: pool("env:B_DB", ""),
+            },
+        ]),
     })
 }
 
@@ -109,4 +123,24 @@ async fn report_repos_returns_a_list() {
     let (status, body) = send(&test_app().await, get("/api/report/repos")).await;
     assert_eq!(status, StatusCode::OK);
     assert!(serde_json::from_str::<Value>(&body).unwrap().is_array());
+}
+
+#[tokio::test]
+async fn log_servers_returns_each_name() {
+    let (status, body) = send(&test_app().await, get("/api/log/servers")).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(
+        serde_json::from_str::<Value>(&body).unwrap(),
+        json!(["a", "b"])
+    );
+}
+
+#[tokio::test]
+async fn log_apps_rejects_a_bad_server() {
+    let app = test_app().await;
+    let (status, _) = send(&app, get("/api/log/apps?server=x")).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    let (status, body) = send(&app, get("/api/log/apps?server=b")).await;
+    assert_eq!(status, StatusCode::BAD_GATEWAY);
+    assert_eq!(error_of(&body), json!("B_DB has no value in .env"));
 }

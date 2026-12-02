@@ -1,3 +1,4 @@
+pub(crate) mod log;
 pub(crate) mod todo;
 
 use sqlx::SqlitePool;
