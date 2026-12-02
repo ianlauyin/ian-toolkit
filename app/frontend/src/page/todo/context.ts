@@ -2,6 +2,7 @@ import {PageContext} from "ian-framework-fe";
 import {flush} from "solid-js";
 import {todoCardsListAjax} from "util/ajax/api/todo/cards/list";
 import {todoCardsReplaceAjax} from "util/ajax/api/todo/cards/replace";
+import {reason} from "util/error";
 import type {TodoLists} from "util/todo";
 import type {Card, Section, TodoEdit, TodoPageStore} from "./type";
 
@@ -12,8 +13,6 @@ const card = (title: string, detail: string, deadline: string): Card => ({
     detail: detail.trim(),
     deadline,
 });
-
-const reason = (error: unknown): string => (error instanceof Error ? error.message : "Unknown error");
 
 const initialState: TodoPageStore = {
     lists: emptyLists(),

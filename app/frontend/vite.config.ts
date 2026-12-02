@@ -30,6 +30,7 @@ export default defineConfig({
             "/api": "http://127.0.0.1:47322",
             "/version": "http://127.0.0.1:47322",
             "/health": "http://127.0.0.1:47322",
+            "/report-file": "http://127.0.0.1:47322",
         },
     },
 });

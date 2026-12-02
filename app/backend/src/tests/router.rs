@@ -103,3 +103,10 @@ async fn bad_requests_return_errors() {
     assert_eq!(status, StatusCode::FORBIDDEN);
     assert!(error_of(&body).is_string());
 }
+
+#[tokio::test]
+async fn report_repos_returns_a_list() {
+    let (status, body) = send(&test_app().await, get("/api/report/repos")).await;
+    assert_eq!(status, StatusCode::OK);
+    assert!(serde_json::from_str::<Value>(&body).unwrap().is_array());
+}

@@ -16,6 +16,6 @@ app/backend/frontend/dist/
 app/frontend/node_modules/
 
 # Reports
-report/
+/report/
 
 .ed/

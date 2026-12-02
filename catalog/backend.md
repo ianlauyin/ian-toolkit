@@ -13,4 +13,7 @@
 | `app/backend/src/db.rs` | Local DB | The DB is in `app/backend/data/`. |
 | `app/backend/src/db/todo.rs` | TODO rows | A card is one row. Its position is its index in its section. The replace sends the lists as one JSON param, and SQLite splits it into the rows. |
 | `app/backend/src/env.rs` | Env values and data paths | |
+| `app/backend/src/config.rs` | Env reads | |
 
+| `app/backend/src/router/api/report/repos/list.rs` | Report repos | |
+| `app/backend/src/report.rs` | Report list | The reports are in `report/` of this repo, with the repo name `ian-toolkit`, and in `report/` of each project in `conf/projects.json`. That file is optional and local. It is a JSON object with one entry for each project: `"<name>": {"path": "~/..."}`. A project name can have a `/`. The toolkit only reads the reports of the projects. A repo with no `report/` folder is not in the list. A report is an `.html` file in a folder that is directly in `report/`, thus `report/*/*.html`. A file directly in `report/` and a file in a deeper folder are not reports. The path of a report is `<folder>/<file>`. The title is from the `<title>` in the first 4096 bytes of the file, or empty when no title is there. The files are in path sequence. The server gives the files in `/report-file/<repo>/`. It reads the paths in `conf/projects.json` for these file routes only when it starts. |

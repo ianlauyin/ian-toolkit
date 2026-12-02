@@ -4,7 +4,10 @@ import type {JSX} from "@solidjs/web";
 
 import "./index.css";
 
-const PAGES = [{path: "/todo", title: "TODO"}];
+const PAGES = [
+    {path: "/todo", title: "TODO"},
+    {path: "/reports", title: "Report"},
+];
 
 export interface Props {
     children?: JSX.Element;

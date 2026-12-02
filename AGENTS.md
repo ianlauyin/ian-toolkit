@@ -9,7 +9,7 @@ When you fix a bug or find the cause of an error, give evidence for each claim.
 ## Report
 
 - Write all reports in HTML.
-- Put all reports under this repo `report/`.
+- Put each report at `report/<topic>/<name>.html`, in this repo or in the repo that the report is about.
 
 # App
 
