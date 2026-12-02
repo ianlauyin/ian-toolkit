@@ -17,6 +17,9 @@ Before you read or change a file in `frontend/`, read `catalog/frontend.md`.
 
 Always value performance/efficiency/simplicity over strict correctness/defensive design, let me know if there is any trade off to make.
 
+- Keep comments minimal and focused on intent or non-obvious behaviour
+- Prefer straightforward code over unnecessary encapsulation and abstraction
+
 ### frontend
 
 - After a refactor:
