@@ -23,8 +23,7 @@ Use this skill to write a report (`AGENTS.md` § Report). Each report has the lo
 - Do not add a script. The Report page of the app shows a report in an iframe that does not run scripts.
 - Each snapshot uses the `thumb` and `zoom` links of `code-change.html`, so a click enlarges it. Each `id` is unique in the page.
 - Before and after snapshots are side by side in one `ba shots` block, with a caption that tells the source of each.
-- The before and after code shows only the important lines. The full diff goes in the `details` block.
-- In the full diff, each line is one `span`: class `f` for a file name, `h` for an `@@` line, `d` for a removed line, `a` for an added line.
+- The before and after code shows only the important lines.
 - Escape `<`, `>` and `&` in each code block.
 - The last section of each report is Not checked.
 - The two templates have the same `<style>` block. Change them together.

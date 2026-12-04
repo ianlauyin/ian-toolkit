@@ -112,16 +112,6 @@
             .zoom:target { display: flex; }
             .zoom img { width: auto; max-width: 100%; max-height: 100%; box-shadow: var(--shadow-float); }
 
-            /* Full diff */
-            details { margin-top: 16px; }
-            summary { cursor: pointer; color: var(--accent); font-size: 13px; }
-            .diff { margin-top: 8px; }
-            .diff span { display: block; }
-            .diff .a { background: color-mix(in srgb, var(--ok) 16%, transparent); }
-            .diff .d { background: color-mix(in srgb, var(--bad) 14%, transparent); }
-            .diff .h { color: var(--muted); }
-            .diff .f { font-weight: 700; margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; color: var(--accent); }
-
             @media (max-width: 760px) {
                 main { padding: 24px 16px 60px; }
                 .ba { grid-template-columns: 1fr; }
