@@ -30,7 +30,7 @@ pub(crate) fn dirs() -> Vec<(String, String)> {
         .and_then(|text| serde_json::from_str(&text).ok())
         .unwrap_or_default();
     let home = config::home().unwrap_or_default();
-    let mut out = vec![("ian-toolkit".to_owned(), REPORT_DIR.to_owned())];
+    let mut out = vec![("ian-work-center".to_owned(), REPORT_DIR.to_owned())];
     for (name, project) in projects.as_object().into_iter().flatten() {
         let path = project["path"].as_str().unwrap_or_default();
         out.push((

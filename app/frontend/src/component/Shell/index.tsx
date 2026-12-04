@@ -21,7 +21,7 @@ export function Shell(props: Props): JSX.Element {
     createEffect(
         () => location.pathname,
         pathname => {
-            document.title = PAGES.find(page => page.path === pathname)?.title ?? "Ian Toolkit";
+            document.title = PAGES.find(page => page.path === pathname)?.title ?? "Ian Work Center";
         }
     );
 

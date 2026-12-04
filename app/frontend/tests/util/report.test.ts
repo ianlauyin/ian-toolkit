@@ -3,7 +3,7 @@ import {reportPath, reportTree} from "util/report";
 
 describe(reportPath, () => {
     it("keeps the folders and encodes each part", () => {
-        expect(reportPath("ian-toolkit", "code changes/login/index.html")).toBe("/report-file/ian-toolkit/code%20changes/login/index.html");
+        expect(reportPath("ian-work-center", "code changes/login/index.html")).toBe("/report-file/ian-work-center/code%20changes/login/index.html");
     });
 
     it("keeps the `/` of a repo name", () => {

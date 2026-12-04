@@ -15,7 +15,7 @@ Use this skill to write a report (`AGENTS.md` § Report). Each report has the lo
 2. Keep the `<style>` block as it is. Do not add a colour, a font or a new look.
 3. Fill each section. Keep the order of the sections.
 4. Put each image in `report/<topic>/<name>/`, next to the report.
-5. Open the report in the app and look at it: `http://localhost:47321/report-file/ub-toolkit/<topic>/<name>.html`.
+5. Open the report in the app and look at it: `http://localhost:47321/report-file/ian-work-center/<topic>/<name>.html`.
 
 ## Rules
 
