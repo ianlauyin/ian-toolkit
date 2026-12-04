@@ -13,7 +13,7 @@ The secrets are in `.env` at the workspace root. The values in a `.env` file are
 ## Report
 
 - Write all reports in HTML.
-- Put each report at `report/<topic>/<name>.html`, in this repo or in the repo that the report is about.
+- Put each report at `report/<topic>/<name>.html`, in this repo.
 - Always write a Code Change Report after a code change.
 - Code Change Report include changed scope, for each code changed, give before and after, reason for that code change, and what is the side effect of the code changed.
 - for ui changes, include snapshots for comparing
