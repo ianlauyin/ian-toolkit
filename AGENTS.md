@@ -12,7 +12,6 @@ The secrets are in `.env` at the workspace root. The values in a `.env` file are
 
 ## Report
 
-- Always write a Code Change Report after a code change.
 - Before you write a report, read `skills/report-style/skill.md` and use its templates.
 
 # App
