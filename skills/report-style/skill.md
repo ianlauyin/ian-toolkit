@@ -6,7 +6,7 @@ Use this skill to write a report (`AGENTS.md` § Report). Each report has the lo
 
 | Report type | Template | Content |
 | --- | --- | --- |
-| Code Change Report | `skills/report-style/code-change.html` | The changed scope. For each code change: before and after, the reason for the change, and the side effect of the change. For a UI change: snapshots to compare. |
+| Refactor Report | `skills/report-style/refactor.html` | The changed scope. For each code change: before and after, the reason for the change, and the side effect of the change. For a UI change: snapshots to compare. |
 | Debug/Analysis Report | `skills/report-style/debug-analysis.html` | All possible causes, the related code, the potential fix. |
 
 ## Steps
@@ -21,7 +21,7 @@ Use this skill to write a report (`AGENTS.md` § Report). Each report has the lo
 
 - The report is one HTML file with its CSS in the file. It has no script and no external file other than its images.
 - Do not add a script. The Report page of the app shows a report in an iframe that does not run scripts.
-- Each snapshot uses the `thumb` and `zoom` links of `code-change.html`, so a click enlarges it. Each `id` is unique in the page.
+- Each snapshot uses the `thumb` and `zoom` links of `refactor.html`, so a click enlarges it. Each `id` is unique in the page.
 - Before and after snapshots are side by side in one `ba shots` block, with a caption that tells the source of each.
 - The before and after code shows only the important lines.
 - Escape `<`, `>` and `&` in each code block.
